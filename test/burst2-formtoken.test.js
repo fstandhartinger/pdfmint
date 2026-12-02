@@ -1,7 +1,7 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { load, clock, strictXfail } = require('./burst2/fixture.cjs');
+const { load, clock } = require('./burst2/fixture.cjs');
 function fixture() {
   const c = clock();
   return { c, api: load('formtoken.js', { './config': { config: { sessionSecret: 'synthetic-only' } } }, { Date: c.Date }) };
@@ -38,7 +38,7 @@ test('form token session-secret isolation', () => {
   const token = a.issue('x'); c.advance(3000);
   assert.equal(b.check('x', token), false);
 });
-strictXfail('BUG2-FORM: non-ASCII signature is rejected without throwing', 'BUG2-FORM: equal character counts can have unequal UTF-8 byte lengths', () => {
+test('BUG2-FORM: non-ASCII signature is rejected without throwing', () => {
   const { c, api } = fixture();
   assert.doesNotThrow(() => assert.equal(api.check('signup', `${c.Date.now()-3000}.${'é'.repeat(64)}`), false));
 });

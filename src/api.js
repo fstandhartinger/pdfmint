@@ -1430,6 +1430,25 @@ function templatePlaceholders(html, options) {
  * no error, because a present-but-not-an-array section renders once and empty.
  * A section now comes back as a one-row array carrying that block's own fields.
  */
+/**
+ * The renderer walks dotted names ({{customer.name}} reads data.customer.name),
+ * so the usage example has to nest them too, or it would not fill its own
+ * template. When a path collides with an existing scalar the flat key is kept.
+ */
+function setUsagePath(obj, name) {
+  const parts = String(name).split('.');
+  if (parts.length < 2 || parts.some((p) => !p)) { if (obj[name] === undefined) obj[name] = 'value'; return; }
+  let node = obj;
+  for (const key of parts.slice(0, -1)) {
+    if (node[key] === undefined) node[key] = {};
+    if (!node[key] || typeof node[key] !== 'object' || Array.isArray(node[key])) { obj[name] = 'value'; return; }
+    node = node[key];
+  }
+  const leaf = parts[parts.length - 1];
+  if (node[leaf] === undefined || node[leaf] === 'value') node[leaf] = 'value';
+  else obj[name] = 'value';
+}
+
 function templateUsageData(placeholders) {
   const top = {};
   const rows = new Map();
@@ -1443,7 +1462,7 @@ function templateUsageData(placeholders) {
       // An inverted block prints when the key is missing or empty; suggesting a
       // value for it would tell the reader to switch it off.
     } else {
-      top[ph.name] = 'value';
+      setUsagePath(top, ph.name);
     }
   }
   for (const name of Object.keys(top)) {

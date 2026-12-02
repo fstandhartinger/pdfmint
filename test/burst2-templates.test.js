@@ -3,7 +3,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { fixture } = require('./burst/api-fixture.cjs');
-const { strictXfail } = require('./burst2/fixture.cjs');
 
 const api = fixture().api;
 for (const [label, value, text] of [
@@ -110,10 +109,12 @@ test('template simple section usage example roundtrips without unresolved fields
   assert.deepEqual(data, { title: 'value', items: [{ name: 'value', quantity: 'value' }] });
   assert.deepEqual(api.fillTemplate(source, data).unresolved, []);
 });
-strictXfail('BUG2-USAGE: dotted placeholder usage example roundtrips', 'BUG2-USAGE: dotted field name is returned as a flat key', () => {
-  const source = '{{customer.name}}';
-  const data = api.templateUsageData(api.templatePlaceholders(source, {}));
-  assert.deepEqual(api.fillTemplate(source, data).unresolved, []);
+test('BUG2-USAGE: dotted placeholder usage example roundtrips', () => {
+  for (const source of ['{{customer.name}}', '{{customer.name}} {{customer.address.city}} {{total}}']) {
+    const data = api.templateUsageData(api.templatePlaceholders(source, {}));
+    assert.deepEqual(api.fillTemplate(source, data).unresolved, []);
+  }
+  assert.deepEqual(api.templateUsageData(api.templatePlaceholders('{{customer.name}}', {})), { customer: { name: 'value' } });
 });
 for (const name of ['', '_bad', '.bad', '-bad', ' leading', 'a/b', 'a\\b', '漢字', 'x'.repeat(65)]) {
   test(`template PUT invalid name ${JSON.stringify(name)}`, async () => {
