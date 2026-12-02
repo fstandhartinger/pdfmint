@@ -1435,18 +1435,24 @@ function templatePlaceholders(html, options) {
  * so the usage example has to nest them too, or it would not fill its own
  * template. When a path collides with an existing scalar the flat key is kept.
  */
+const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
 function setUsagePath(obj, name) {
   const parts = String(name).split('.');
-  if (parts.length < 2 || parts.some((p) => !p)) { if (obj[name] === undefined) obj[name] = 'value'; return; }
+  // A flat key is always a plain own property; only nest when every segment is
+  // an ordinary name, so {{__proto__.x}} can never reach Object.prototype.
+  const flat = () => { if (!Object.hasOwn(obj, name)) obj[name] = 'value'; };
+  if (parts.length < 2 || parts.some((p) => !p || UNSAFE_KEYS.has(p))) { flat(); return; }
   let node = obj;
   for (const key of parts.slice(0, -1)) {
-    if (node[key] === undefined) node[key] = {};
-    if (!node[key] || typeof node[key] !== 'object' || Array.isArray(node[key])) { obj[name] = 'value'; return; }
-    node = node[key];
+    if (!Object.hasOwn(node, key)) node[key] = {};
+    const next = node[key];
+    if (!next || typeof next !== 'object' || Array.isArray(next)) { flat(); return; }
+    node = next;
   }
   const leaf = parts[parts.length - 1];
-  if (node[leaf] === undefined || node[leaf] === 'value') node[leaf] = 'value';
-  else obj[name] = 'value';
+  if (!Object.hasOwn(node, leaf)) node[leaf] = 'value';
+  else if (node[leaf] !== 'value') flat();
 }
 
 function templateUsageData(placeholders) {

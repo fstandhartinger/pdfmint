@@ -116,6 +116,13 @@ test('BUG2-USAGE: dotted placeholder usage example roundtrips', () => {
   }
   assert.deepEqual(api.templateUsageData(api.templatePlaceholders('{{customer.name}}', {})), { customer: { name: 'value' } });
 });
+test('usage example never writes through __proto__, constructor or prototype', () => {
+  for (const source of ['{{__proto__.polluted}}', '{{constructor.prototype.polluted}}', '{{a.__proto__.polluted}}']) {
+    api.templateUsageData(api.templatePlaceholders(source, {}));
+    assert.equal(({}).polluted, undefined, source);
+  }
+  assert.deepEqual(api.templateUsageData(api.templatePlaceholders('{{toString}}', {})), { toString: 'value' });
+});
 for (const name of ['', '_bad', '.bad', '-bad', ' leading', 'a/b', 'a\\b', '漢字', 'x'.repeat(65)]) {
   test(`template PUT invalid name ${JSON.stringify(name)}`, async () => {
     const h = fixture();
