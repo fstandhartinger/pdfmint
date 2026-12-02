@@ -10,13 +10,15 @@ function failedStorage() {
     return {rows:[]};
   }});
 }
-function cancelFixture() {
+function cancelFixture({fail=false}={}) {
   const calls=[];
   const jobs=load('jobs.js',{'./db':{
     query:async(sql,params)=>{
       calls.push({sql,params});
-      if(/UPDATE jobs/.test(sql))return {rows:[{id:'job_unit',status:'cancelled'}]};
-      if(/UPDATE accounts/.test(sql))throw new Error('fixture refund unavailable');
+      if(/UPDATE jobs[\s\S]*UPDATE accounts/.test(sql)){
+        if(fail)throw new Error('fixture refund unavailable');
+        return {rows:[{id:'job_unit',status:'cancelled'}]};
+      }
       throw new Error('unexpected query');
     },
   }});
@@ -24,38 +26,27 @@ function cancelFixture() {
 }
 // Executable observations: these assertions describe the current output only.
 // Desired behavior is separately skipped with the matching BUGS.md reference.
-test('BUG1 observation: failed enqueue leaves reservation without refund',async()=>{
-  const f=fixture({enqueueError:new Error('fixture queue unavailable')});
-  await assert.rejects(f.invoke('post /pdf',{html:'x',async:true}),/fixture queue unavailable/);
-  assert.deepEqual(f.calls.consume,[[7,1]]);
-  assert.deepEqual(f.calls.refund,[]);
-});
-test('BUG1 regression: failed enqueue refunds the reserved credit', {skip:'BUG1: async enqueue lacks refund handling; see BUGS.md'},async()=>{
+test('BUG1 regression: failed enqueue refunds the reserved credit',async()=>{
   const f=fixture({enqueueError:new Error('fixture queue unavailable')});
   await assert.rejects(f.invoke('post /pdf',{html:'x',async:true}));
   assert.deepEqual(f.calls.refund,[[7,1]]);
 });
 for(const endpoint of ['image','merge']) {
   const body=endpoint==='image'?{html:'x',output:'url'}:{files:['YQ==','Yg=='],output:'url'};
-  test(`BUG2 observation: ${endpoint} storage failure leaves reservation without refund`,async()=>{
-    const f=failedStorage();
-    await assert.rejects(f.invoke(`post /${endpoint}`,body),/fixture storage unavailable/);
-    assert.deepEqual(f.calls.consume,[[7,1]]);
-    assert.deepEqual(f.calls.refund,[]);
-  });
-  test(`BUG2 regression: ${endpoint} storage failure refunds credit`,{skip:'BUG2: image/merge hosted-output path lacks refund handling; see BUGS.md'},async()=>{
+  test(`BUG2 regression: ${endpoint} storage failure refunds credit`,async()=>{
     const f=failedStorage();
     await assert.rejects(f.invoke(`post /${endpoint}`,body));
     assert.deepEqual(f.calls.refund,[[7,1]]);
   });
 }
-test('BUG3 observation: cancellation reports success after refund write rejects',async()=>{
+test('BUG3 regression: cancellation and refund are one atomic statement',async()=>{
   const f=cancelFixture();
   assert.deepEqual(await f.jobs.cancel(7,'job_unit'),{job_id:'job_unit',status:'cancelled'});
-  assert.equal(f.calls.length,2);
+  assert.equal(f.calls.length,1);
+  assert.match(f.calls[0].sql,/UPDATE jobs[\s\S]*UPDATE accounts/);
 });
-test('BUG3 regression: cancellation does not silently succeed after failed refund', {skip:'BUG3: cancel swallows refund database rejection; see BUGS.md'},async()=>{
-  const f=cancelFixture();
+test('BUG3 regression: a failed cancel statement is reported, not swallowed',async()=>{
+  const f=cancelFixture({fail:true});
   await assert.rejects(f.jobs.cancel(7,'job_unit'),/fixture refund unavailable/);
 });
 const parser=()=>load('render.js',{playwright:noBrowser,'node:child_process':noExec});

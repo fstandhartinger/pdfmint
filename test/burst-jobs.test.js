@@ -71,8 +71,10 @@ for(const status of ['queued','running']) {
     assert.deepEqual(await f.jobs.cancel(7,'job_unit'),{job_id:'job_unit',status:'cancelled'});
     assert.deepEqual(f.calls.db[0].params,['job_unit',7]);
     assert.match(f.calls.db[0].sql,/status IN \('queued', 'running'\)/);
-    assert.deepEqual(f.calls.db[1].params,[7]);
-    assert.match(f.calls.db[1].sql,/GREATEST\(0, credits_used - 1\)/);
+    // Status change and refund are one atomic statement.
+    assert.equal(f.calls.db.length,1);
+    assert.match(f.calls.db[0].sql,/GREATEST\(0, credits_used - 1\)/);
+    assert.match(f.calls.db[0].sql,/WHERE id = \$2 AND EXISTS \(SELECT 1 FROM cancelled\)/);
   });
 }
 for(const status of ['succeeded','failed','cancelled']) {
@@ -80,7 +82,9 @@ for(const status of ['succeeded','failed','cancelled']) {
     const f=fixture({query:async(sql)=>({rows:/SELECT status/.test(sql)?[{status}]:[]})});
     await assert.rejects(f.jobs.cancel(7,'job_unit'),{status:409,code:'job_already_finished'});
     assert.equal(f.calls.db.length,2);
-    assert.ok(f.calls.db.every(({sql})=>!/UPDATE accounts/.test(sql)));
+    // The refund in the first statement only runs when that statement cancelled a job.
+    assert.match(f.calls.db[0].sql,/EXISTS \(SELECT 1 FROM cancelled\)/);
+    assert.ok(f.calls.db.slice(1).every(({sql})=>!/UPDATE accounts/.test(sql)));
   });
 }
 test('queue: another account cannot cancel an undiscoverable job',async()=>{

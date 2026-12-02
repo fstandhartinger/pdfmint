@@ -256,23 +256,28 @@ function startJobReaper() {
  * killing the renderer was an operator editing the database by hand.
  */
 async function cancel(accountId, id) {
+  // One statement, so the status change and the refund commit or fail together.
+  // Two separate writes could leave a cancelled job whose credit never came back,
+  // and a second cancel has no transition left to retry the refund with.
   const { rows } = await query(
-    `UPDATE jobs
-        SET status      = 'cancelled',
-            finished_at = now(),
-            error       = jsonb_build_object(
-                            'code', 'job_cancelled',
-                            'message', 'This job was cancelled before it finished.')
-      WHERE id = $1 AND account_id = $2 AND status IN ('queued', 'running')
-      RETURNING id, status`,
+    `WITH cancelled AS (
+       UPDATE jobs
+          SET status      = 'cancelled',
+              finished_at = now(),
+              error       = jsonb_build_object(
+                              'code', 'job_cancelled',
+                              'message', 'This job was cancelled before it finished.')
+        WHERE id = $1 AND account_id = $2 AND status IN ('queued', 'running')
+        RETURNING id, status
+     ), refund AS (
+       -- The credit was taken when the job was enqueued.
+       UPDATE accounts SET credits_used = GREATEST(0, credits_used - 1)
+        WHERE id = $2 AND EXISTS (SELECT 1 FROM cancelled)
+     )
+     SELECT id, status FROM cancelled`,
     [id, accountId],
   );
-  if (rows.length) {
-    // The credit was taken when the job was enqueued.
-    await query(`UPDATE accounts SET credits_used = GREATEST(0, credits_used - 1) WHERE id = $1`,
-      [accountId]).catch(() => {});
-    return { job_id: id, status: 'cancelled' };
-  }
+  if (rows.length) return { job_id: id, status: 'cancelled' };
 
   // Nothing was updated: either it is not this account's job, or it is finished.
   const { rows: found } = await query(

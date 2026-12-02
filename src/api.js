@@ -1117,8 +1117,16 @@ router.post('/pdf', withAuth, asyncRoute(async (req, res) => {
   if (wantsAsync) {
     if (webhookUrl) await assertPublicUrl(String(webhookUrl), 'webhookUrl');
     const credits = await consumeCredits(req.account.id, 1);
-    const jobId = await jobs.enqueue(req.account.id, 'pdf', body, webhookUrl ? String(webhookUrl) : null,
-      clientOf(req));
+    let jobId;
+    try {
+      jobId = await jobs.enqueue(req.account.id, 'pdf', body, webhookUrl ? String(webhookUrl) : null,
+        clientOf(req));
+    } catch (e) {
+      // No job exists, so nothing will ever spend or refund this credit later.
+      await refundCredits(req.account.id, 1);
+      logUsage(req.account.id, 'pdf', false, { errorCode: e.code, client: clientOf(req) });
+      throw e;
+    }
     return res.status(202).json({
       job_id: jobId,
       status: 'queued',
@@ -1286,7 +1294,14 @@ router.post('/image', withAuth, asyncRoute(async (req, res) => {
   res.set({ 'X-PDFMint-Duration-Ms': String(result.durationMs), 'X-PDFMint-Credits-Remaining': String(credits.remaining) });
   if (warnings.length) res.set('X-PDFMint-Warning', warningHeader(warnings));
   if (outputMode === 'url') {
-    const stored = await storeFile(req.account.id, result.buffer, filename, `image/${type}`, body.expiresInMinutes);
+    let stored;
+    try {
+      stored = await storeFile(req.account.id, result.buffer, filename, `image/${type}`, body.expiresInMinutes);
+    } catch (e) {
+      // Same rule as /v1/pdf: the caller got no image, so the credit goes back.
+      await refundCredits(req.account.id, 1);
+      throw e;
+    }
     return res.json({ filename, size: result.buffer.length, url: absoluteUrl(req, stored.path), expires_in_minutes: stored.expiresInMinutes, credits_remaining: credits.remaining, warnings: warnings.length ? warnings : undefined });
   }
   if (outputMode === 'base64') {
@@ -1348,14 +1363,26 @@ router.post('/merge', withAuth, asyncRoute(async (req, res) => {
     logUsage(req.account.id, 'merge', false, { errorCode: e.code, client: clientOf(req) });
     throw e;
   }
-  if (body.metadata) merged = await render.applyMetadata(merged, body.metadata);
-  const pages = await render.countPages(merged);
+  let pages;
+  try {
+    if (body.metadata) merged = await render.applyMetadata(merged, body.metadata);
+    pages = await render.countPages(merged);
+  } catch (e) {
+    await refundCredits(req.account.id, 1);
+    throw e;
+  }
   const filename = sanitiseFilename(body.filename, 'merged.pdf').replace(/(\.pdf)?$/i, '.pdf');
   logUsage(req.account.id, 'merge', true, { pages, client: clientOf(req) });
   res.set({ 'X-PDFMint-Pages': String(pages), 'X-PDFMint-Credits-Remaining': String(credits.remaining) });
   if (warnings.length) res.set('X-PDFMint-Warning', warningHeader(warnings));
   if (mergeOutputMode === 'url') {
-    const stored = await storeFile(req.account.id, merged, filename, 'application/pdf', body.expiresInMinutes);
+    let stored;
+    try {
+      stored = await storeFile(req.account.id, merged, filename, 'application/pdf', body.expiresInMinutes);
+    } catch (e) {
+      await refundCredits(req.account.id, 1);
+      throw e;
+    }
     return res.json({ filename, pages, size: merged.length, url: absoluteUrl(req, stored.path), expires_in_minutes: stored.expiresInMinutes, credits_remaining: credits.remaining, warnings: warnings.length ? warnings : undefined });
   }
   if (mergeOutputMode === 'base64') {
