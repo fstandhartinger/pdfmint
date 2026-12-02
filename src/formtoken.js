@@ -26,7 +26,11 @@ function check(kind, value) {
   const sig = value.slice(dot + 1);
   if (!Number.isFinite(at)) return false;
   const expect = crypto.createHmac('sha256', secret()).update(`${kind}:${at}`).digest('hex');
-  if (sig.length !== expect.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expect))) return false;
+  // Compare bytes, not characters: 64 non-ASCII characters are more than 64
+  // bytes, and timingSafeEqual throws on unequal lengths instead of failing.
+  const got = Buffer.from(sig, 'utf8');
+  const want = Buffer.from(expect, 'utf8');
+  if (got.length !== want.length || !crypto.timingSafeEqual(got, want)) return false;
   const age = Date.now() - at;
   return age >= MIN_AGE_MS && age <= MAX_AGE_MS;
 }
