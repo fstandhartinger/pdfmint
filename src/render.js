@@ -640,18 +640,26 @@ async function encrypt(buffer, { password, ownerPassword, allowPrinting = true, 
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'pdfmint-'));
   const inPath = path.join(dir, 'in.pdf');
   const outPath = path.join(dir, 'out.pdf');
+  const jobPath = path.join(dir, 'job.json');
   try {
     await fs.writeFile(inPath, buffer);
-    const args = [
-      inPath, '--encrypt', password, ownerPassword || crypto.randomBytes(18).toString('base64url'), '256',
-      `--print=${allowPrinting ? 'full' : 'none'}`,
-      `--extract=${allowCopying ? 'y' : 'n'}`,
-      '--', outPath,
-    ];
-    await execFileAsync('qpdf', args);
+    // QPDFJob JSON keeps passwords out of argument parsing and the process arguments.
+    await fs.writeFile(jobPath, JSON.stringify({
+      inputFile: inPath,
+      outputFile: outPath,
+      encrypt: {
+        userPassword: password,
+        ownerPassword: ownerPassword || crypto.randomBytes(18).toString('base64url'),
+        '256bit': {
+          print: allowPrinting ? 'full' : 'none',
+          extract: allowCopying ? 'y' : 'n',
+        },
+      },
+    }), { mode: 0o600 });
+    await execFileAsync('qpdf', [`--job-json-file=${jobPath}`]);
     return await fs.readFile(outPath);
-  } catch (e) {
-    throw new ApiError(500, 'encryption_failed', `Could not password-protect the PDF: ${String(e.message || e).slice(0, 200)}`);
+  } catch {
+    throw new ApiError(500, 'encryption_failed', 'Could not password-protect the PDF.');
   } finally {
     await fs.rm(dir, { recursive: true, force: true }).catch(() => {});
   }
