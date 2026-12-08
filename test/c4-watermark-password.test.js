@@ -153,8 +153,9 @@ test('T-C4b: encryption semantics — AES-256, user/owner split, wrong password 
     t.skip('qpdf is not installed on this host, so encryption is unavailable here');
     return;
   }
-  const userPw = `c4user-${crypto.randomBytes(8).toString('hex')}`;
-  const ownerPw = `c4owner-${crypto.randomBytes(8).toString('hex')}`;
+  // Both passwords are data even when they start with an option character.
+  const userPw = `-c4user-${crypto.randomBytes(8).toString('hex')}`;
+  const ownerPw = `-c4owner-${crypto.randomBytes(8).toString('hex')}`;
   const s1 = marker('c4b1');
   const s2 = marker('c4b2');
   const html = `<section style="page-break-after:always"><h1>${s1}</h1></section>`
