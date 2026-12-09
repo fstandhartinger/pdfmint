@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const { load, quiet } = require('./burst2/fixture.cjs');
 function dbFixture(opts={}) {
   const calls={sql:[],release:0,connect:0,options:null,events:[]};
-  const client={query:async sql=>{calls.sql.push(sql);if(opts.fail===sql)throw opts.error;},release:()=>{calls.release++;}};
+  const client={query:async sql=>{calls.sql.push(sql);if(opts.fail===sql)throw opts.error;},release:()=>{calls.release++;},on(){},removeListener(){}};
   class Pool {
     constructor(options){calls.options=options;}
     on(...args){calls.events.push(args);}
