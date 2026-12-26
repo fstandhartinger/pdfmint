@@ -41,6 +41,7 @@ const GUIDES = {
   '/html-to-image-api': ['HTML to image API', 'PNG or JPEG from HTML, Markdown or a URL with the same request shape.'],
   '/n8n-html-to-pdf': ['HTML to PDF in n8n', 'The three ways to do it in a workflow, including two without us.'],
   '/n8n-templates': ['n8n workflow templates', 'Reviewed n8n gallery workflows that generate PDFs.'],
+  '/make-html-to-pdf': ['HTML to PDF in Make', 'The public Make.com app: setup, its five modules and its limits.'],
   '/zapier': ['Zapier (private beta)', 'Generate, render, and merge PDFs inside a Zap.'],
   '/pdfshift-alternative': ['PDFMint vs PDFShift', 'The current FAQ lists $24 for 2,500 credits; billing is by 5 MB of output.'],
   '/craftmypdf-alternative': ['PDFMint vs CraftMyPDF', 'Their designer against our HTML-first API, with prices.'],
@@ -58,6 +59,7 @@ const RELATED = {
   '/html-to-image-api': ['/url-to-pdf-api', '/html-to-pdf-api', '/markdown-to-pdf-api', '/n8n-html-to-pdf'],
   '/n8n-html-to-pdf': ['/n8n-templates', '/zapier', '/invoice-pdf-api', '/html-to-pdf-api'],
   '/n8n-templates': ['/n8n-html-to-pdf', '/invoice-pdf-api', '/markdown-to-pdf-api', '/zapier'],
+  '/make-html-to-pdf': ['/invoice-pdf-api', '/merge-pdf-api', '/n8n-html-to-pdf', '/craftmypdf-alternative'],
   '/zapier': ['/n8n-html-to-pdf', '/n8n-templates', '/html-to-pdf-api', '/merge-pdf-api'],
   '/pdfshift-alternative': ['/craftmypdf-alternative', '/pdfmonkey-alternative', '/html-to-pdf-api', '/url-to-pdf-api'],
   '/craftmypdf-alternative': ['/pdfshift-alternative', '/pdfmonkey-alternative', '/invoice-pdf-api', '/password-protect-pdf-api'],
@@ -128,6 +130,7 @@ function footer() {
       <nav aria-labelledby="f-integ"><h2 id="f-integ">Integrations &amp; comparisons</h2><ul>
         ${li('/n8n-html-to-pdf', 'n8n node')}
         ${li('/n8n-templates', 'n8n templates')}
+        ${li('/make-html-to-pdf', 'Make app')}
         ${li('/zapier', 'Zapier beta')}
         ${li('/pdfshift-alternative', 'vs PDFShift')}
         ${li('/craftmypdf-alternative', 'vs CraftMyPDF')}

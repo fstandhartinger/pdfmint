@@ -41,7 +41,7 @@ const BOT_UA = /bot|crawl|spider|slurp|preview|fetch|scan|monitor|lighthouse|hea
 
 // Only known page routes are recorded; anything else (scanners, typos) is stored as one "(unknown route)" row.
 const PAGE_ROOTS = new Set(['', 'docs', 'status', 'signup', 'login', 'dashboard', 'forgot-password', 'reset-password',
-  'ads', 'privacy', 'terms', 'legal', 'zapier', 'n8n-templates', 'n8n-html-to-pdf', 'html-to-pdf-api',
+  'ads', 'privacy', 'terms', 'legal', 'zapier', 'n8n-templates', 'n8n-html-to-pdf', 'make-html-to-pdf', 'html-to-pdf-api',
   'url-to-pdf-api', 'markdown-to-pdf-api', 'invoice-pdf-api', 'merge-pdf-api', 'pdfshift-alternative',
   'pdfmonkey-alternative', 'craftmypdf-alternative', 'html-to-image-api', 'password-protect-pdf-api']);
 
