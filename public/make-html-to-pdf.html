@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HTML to PDF in Make: the PDFMint app for Make.com</title>
+<meta name="description" content="Turn HTML, Markdown, a URL or a saved template into a PDF inside a Make scenario and pass the file itself to the next module. Setup steps and limits.">
+<link rel="canonical" href="https://pdf.mintapis.com/make-html-to-pdf">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:url" content="https://pdf.mintapis.com/make-html-to-pdf">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="PDFMint">
+<meta property="og:title" content="HTML to PDF in Make: the PDFMint app for Make.com">
+<meta property="og:description" content="Turn HTML, Markdown, a URL or a saved template into a PDF inside a Make scenario and pass the file itself to the next module. Setup steps and limits.">
+<meta property="og:image" content="https://pdf.mintapis.com/og-image.png">
+<meta property="og:image:alt" content="PDFMint social card showing HTML, Markdown or a URL converted to PDF bytes with one POST request.">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:title" content="HTML to PDF in Make: the PDFMint app for Make.com">
+<meta name="twitter:description" content="Turn HTML, Markdown, a URL or a saved template into a PDF inside a Make scenario and pass the file itself to the next module. Setup steps and limits.">
+<meta name="twitter:image" content="https://pdf.mintapis.com/og-image.png">
+<meta name="twitter:image:alt" content="PDFMint social card showing HTML, Markdown or a URL converted to PDF bytes with one POST request.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#fbfbf9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c0e0d" media="(prefers-color-scheme: dark)">
+<link rel="preload" href="/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/landing.css?v=8">
+<link rel="stylesheet" href="/docs.css?v=8">
+<script>(function(){try{var t=localStorage.getItem('mint-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}})()</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "BreadcrumbList",
+ "itemListElement": [
+  {
+   "@type": "ListItem",
+   "position": 1,
+   "name": "PDFMint",
+   "item": "https://pdf.mintapis.com/"
+  },
+  {
+   "@type": "ListItem",
+   "position": 2,
+   "name": "HTML to PDF in Make",
+   "item": "https://pdf.mintapis.com/make-html-to-pdf"
+  }
+ ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://pdf.mintapis.com/#organization",
+      "name": "PDFMint",
+      "legalName": "productivity-boost.com Betriebs UG (haftungsbeschränkt) & Co. KG",
+      "url": "https://pdf.mintapis.com/",
+      "logo": "https://pdf.mintapis.com/favicon.svg",
+      "founder": {
+        "@type": "Person",
+        "name": "Florian Standhartinger"
+      },
+      "sameAs": [
+        "https://github.com/fstandhartinger/pdfmint",
+        "https://github.com/fstandhartinger/n8n-nodes-pdfmint",
+        "https://www.npmjs.com/package/n8n-nodes-pdfmint"
+      ]
+    },
+    {
+      "@type": [
+        "SoftwareApplication",
+        "Product"
+      ],
+      "@id": "https://pdf.mintapis.com/#application",
+      "name": "PDFMint",
+      "url": "https://pdf.mintapis.com/",
+      "applicationCategory": "DeveloperApplication",
+      "applicationSubCategory": "PDF generation API",
+      "operatingSystem": "Cloud",
+      "description": "An API and verified n8n community node that turn HTML, Markdown, a URL, or a named template into PDF bytes.",
+      "image": "https://pdf.mintapis.com/img/invoice-1042-1040.webp",
+      "publisher": {
+        "@id": "https://pdf.mintapis.com/#organization"
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body class="docs">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<!-- l-header -->
+<header class="l-top">
+  <div class="wrap">
+    <a class="logo" href="/" aria-label="PDFMint home">
+      <svg class="l-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="2.5" width="17" height="19" rx="3" stroke="currentColor" stroke-width="1.7"/><path class="a" d="M7.8 9.2h3.1a2.2 2.2 0 0 1 0 4.4H7.8V9.2zm0 4.4V17" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path class="a" d="M13.9 17V9.2l1.6 2.6 1.6-2.6V17" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      PDF<span>Mint</span>
+    </a>
+    <nav class="l-nav" aria-label="Main">
+      <a href="/#how">How it works</a>
+      <a href="/#n8n">n8n</a>
+      <a href="/zapier">Zapier beta</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/docs">Docs</a>
+    </nav>
+    <div class="l-actions">
+      <button class="l-theme" type="button" aria-label="Switch theme"><svg class="i-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.5v2M12 19.5v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M2.5 12h2M19.5 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+      <a class="l-link hide-xs" href="/docs">Docs</a>
+      <a class="l-link" href="/login">Sign in</a>
+      <a class="l-btn l-btn-primary" href="/signup">Start free</a>
+    </div>
+  </div>
+</header>
+<!-- /l-header -->
+
+<div class="layout">
+  <aside class="toc">
+    <button class="toc-toggle" id="tocToggle" aria-expanded="false" aria-controls="tocBody">On this page</button>
+    <div class="toc-body" id="tocBody">
+      <h2>In Make</h2>
+      <ul>
+        <li><a href="#setup">Set it up</a></li>
+        <li><a href="#modules">The five modules</a></li>
+        <li><a href="#file">A file, not a link</a></li>
+        <li><a href="#blank">Missing data stops the run</a></li>
+      </ul>
+      <h2>Then</h2>
+      <ul>
+        <li><a href="#merge">Merge files from earlier modules</a></li>
+        <li><a href="#limits">Limits, and when not to use it</a></li>
+        <li><a href="#try">Try it</a></li>
+      </ul>
+    </div>
+  </aside>
+
+  <main class="content" id="main">
+
+<h1>HTML to PDF in Make</h1>
+<p class="lede">The PDFMint app for Make.com renders HTML, Markdown, a web page or a saved template
+and hands the finished PDF to the next module as a file. Make approved the app on
+17&nbsp;December&nbsp;2026 and released it to users in every Make zone.</p>
+
+<section id="setup">
+<h2>Set it up <a class="anchor" href="#setup">#</a></h2>
+<ol>
+<li><a href="/signup">Create a free PDFMint account</a> and copy the API key. It is shown once.</li>
+<li>In the Make scenario editor, add a module, search for <strong>PDFMint</strong> and choose
+<strong>Generate a PDF</strong>.</li>
+<li>Create a connection and paste the key, which starts with <code>pm_live_</code>.</li>
+<li>Set <strong>Source</strong> to HTML, Markdown or Web page URL and fill in the field that
+appears.</li>
+<li>Leave <strong>Return the PDF as</strong> on <em>File (Data + File name)</em>, run the module once
+and open the result.</li>
+</ol>
+<p>Now add the module that needs the file, such as an email or cloud storage module, and map
+<strong>File name</strong> and <strong>Data</strong> into it.</p>
+</section>
+
+<section id="modules">
+<h2>The five modules <a class="anchor" href="#modules">#</a></h2>
+<table>
+<thead><tr><th>Module</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><strong>Generate a PDF</strong></td><td>Renders HTML, Markdown or a web page. Page format, margins, header, footer, page numbers, watermark and an open password are optional fields.</td></tr>
+<tr><td><strong>Generate a PDF from a template</strong></td><td>Lists the templates saved in your PDFMint account in a dropdown and fills the one you pick.</td></tr>
+<tr><td><strong>Merge PDFs</strong></td><td>Joins 2 to 50 PDFs into one file, in the order you give them.</td></tr>
+<tr><td><strong>Generate an image</strong></td><td>Renders the same three sources to PNG or JPEG.</td></tr>
+<tr><td><strong>Make an API call</strong></td><td>Reaches any other <a href="/docs">PDFMint endpoint</a> with the same connection.</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="file">
+<h2>A file, not a link <a class="anchor" href="#file">#</a></h2>
+<p>By default the PDF and image modules output the document itself as <strong>Data</strong>, next to
+its <strong>File name</strong>. You do not need an extra HTTP module to download it first. The PDF
+modules also output the page count, the file size, the credits you have left and any warnings, so a
+filter or router can act on them.</p>
+<p>If you would rather send a link, set <strong>Return the PDF as</strong> to <em>Temporary download
+link</em>. The link works for 60&nbsp;minutes unless you set another lifetime, up to 7&nbsp;days.
+<strong>Data</strong> is empty in that mode, so map the URL instead.</p>
+</section>
+
+<section id="blank">
+<h2>Missing data stops the run <a class="anchor" href="#blank">#</a></h2>
+<p>Placeholders look like <code>{{customer_name}}</code> in your HTML or template. A saved
+template is the simplest place for them. Fill them with one row each under <strong>Placeholder
+data</strong>, with the name written without the braces, or use <strong>Placeholder data as JSON</strong> for
+nested values and repeating line items.</p>
+<p><strong>Fail if a placeholder has no value</strong> is on by default. If a value is missing, the
+module stops with an error that names the field, and no half-empty invoice goes out:</p>
+<pre><code>unresolved_placeholders
+The template uses 2 placeholders that "data" does not provide: customer_name, total.</code></pre>
+<p>The check covers PDFMint placeholders only. If you map a Make value straight into the HTML and that
+value is empty, PDFMint receives finished HTML and cannot tell that something is missing.</p>
+</section>
+
+<section id="merge">
+<h2>Merge files from earlier modules <a class="anchor" href="#merge">#</a></h2>
+<p>Public links go into <strong>PDF URLs</strong>. For a file that an earlier module holds as Data, use
+<strong>PDF files (Base64)</strong> and wrap the value in Make&rsquo;s <code>base64()</code> function.
+If you use both lists, the URLs come first in the merged file. A merge costs one credit however many
+files it joins; the <a href="/merge-pdf-api">merge guide</a> covers the details.</p>
+</section>
+
+<section id="limits">
+<h2>Limits, and when not to use it <a class="anchor" href="#limits">#</a></h2>
+<ul>
+<li><strong>The free plan is 10 documents a month</strong>, with no card. That is enough to test a
+scenario, not to run a daily one. <a href="/#pricing">Starter</a> is $9 for 5,000. Make bills its own
+usage separately.</li>
+<li><strong>Generate an image does not fill placeholders.</strong> Map the finished text into the HTML
+before that module.</li>
+<li><strong>There is no drag-and-drop designer.</strong> You write HTML or Markdown. If your team wants
+to lay documents out visually, <a href="/craftmypdf-alternative">CraftMyPDF</a> is the better fit.</li>
+<li><strong>Pages behind a login</strong> cannot be captured by URL. Pass the HTML instead.</li>
+<li><strong>The app is new.</strong> We have no Make customer story to show you. On
+25&nbsp;December&nbsp;2026 it had no page in Make&rsquo;s public web directory yet, so look for it inside
+the scenario editor.</li>
+</ul>
+</section>
+
+<section id="try">
+<h2>Try it <a class="anchor" href="#try">#</a></h2>
+<p>Use one real document from your scenario, and leave one value out on purpose to see the error
+before a customer could.</p>
+<p><a class="l-btn l-btn-primary" href="/signup">Get an API key</a> &nbsp; <a href="/docs">API reference</a>
+&nbsp; <a href="/status">Live latency and success rate</a></p>
+</section>
+  </main>
+</div>
+
+<!-- l-related -->
+<aside class="l-related" aria-labelledby="related-title">
+  <div class="wrap">
+    <h2 id="related-title">Related guides</h2>
+    <div class="grid grid-4">
+      <a class="tile" href="/invoice-pdf-api"><h3>Invoice PDF API</h3><p>A stored template with line items, VAT totals and a per-page footer.</p></a>
+      <a class="tile" href="/merge-pdf-api"><h3>Merge PDF API</h3><p>Up to 50 PDFs from URLs and base64 in one request, one credit.</p></a>
+      <a class="tile" href="/n8n-html-to-pdf"><h3>HTML to PDF in n8n</h3><p>The three ways to do it in a workflow, including two without us.</p></a>
+      <a class="tile" href="/craftmypdf-alternative"><h3>PDFMint vs CraftMyPDF</h3><p>Their designer against our HTML-first API, with prices.</p></a>
+    </div>
+  </div>
+</aside>
+<!-- /l-related -->
+
+<!-- l-footer -->
+<footer class="l-foot">
+  <div class="wrap">
+    <div class="l-foot-grid">
+      <div class="l-foot-brand">
+        <a class="logo" href="/" aria-label="PDFMint home"><svg class="l-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="2.5" width="17" height="19" rx="3" stroke="currentColor" stroke-width="1.7"/><path class="a" d="M7.8 9.2h3.1a2.2 2.2 0 0 1 0 4.4H7.8V9.2zm0 4.4V17" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path class="a" d="M13.9 17V9.2l1.6 2.6 1.6-2.6V17" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg> PDF<span>Mint</span></a>
+        <p>HTML, Markdown or a URL in, PDF bytes out. A PDF generation API and verified n8n node, built and run by Florian Standhartinger.</p>
+      </div>
+      <nav aria-labelledby="f-product"><h2 id="f-product">Product</h2><ul>
+        <li><a href="/#pricing">Pricing</a></li>
+        <li><a href="/docs">API reference</a></li>
+        <li><a href="/openapi.json">OpenAPI 3.1 (JSON)</a></li>
+        <li><a href="/status">Status</a></li>
+        <li><a href="/login">Sign in</a></li>
+        <li><a href="/signup">Create account</a></li>
+      </ul></nav>
+      <nav aria-labelledby="f-guides"><h2 id="f-guides">Guides</h2><ul>
+        <li><a href="/html-to-pdf-api">HTML to PDF API</a></li>
+        <li><a href="/invoice-pdf-api">Invoice PDF API</a></li>
+        <li><a href="/markdown-to-pdf-api">Markdown to PDF</a></li>
+        <li><a href="/url-to-pdf-api">URL to PDF</a></li>
+        <li><a href="/merge-pdf-api">Merge PDFs</a></li>
+        <li><a href="/password-protect-pdf-api">Password-protect PDFs</a></li>
+        <li><a href="/html-to-image-api">HTML to image</a></li>
+      </ul></nav>
+      <nav aria-labelledby="f-integ"><h2 id="f-integ">Integrations &amp; comparisons</h2><ul>
+        <li><a href="/n8n-html-to-pdf">n8n node</a></li>
+        <li><a href="/n8n-templates">n8n templates</a></li>
+        <li><a href="/make-html-to-pdf">Make app</a></li>
+        <li><a href="/zapier">Zapier beta</a></li>
+        <li><a href="/pdfshift-alternative">vs PDFShift</a></li>
+        <li><a href="/craftmypdf-alternative">vs CraftMyPDF</a></li>
+        <li><a href="/pdfmonkey-alternative">vs PDFMonkey</a></li>
+      </ul></nav>
+      <nav aria-labelledby="f-family"><h2 id="f-family">Mint APIs family</h2><ul>
+        <li><a href="https://docmint.app.mintapis.com/">DocMint &mdash; Word, Excel &amp; PowerPoint</a></li>
+        <li><a href="https://mailmint.app.mintapis.com/">MailMint &mdash; inbound email to JSON</a></li>
+        <li><a href="https://www.npmjs.com/package/n8n-nodes-pdfmint" rel="noopener">n8n-nodes-pdfmint on npm</a></li>
+        <li><a href="https://github.com/fstandhartinger/pdfmint" rel="noopener">Source on GitHub</a></li>
+      </ul></nav>
+    </div>
+    <div class="l-foot-base">
+      <span>&copy; 2026 productivity-boost.com Betriebs UG (haftungsbeschr&auml;nkt) &amp; Co. KG</span>
+      <nav aria-label="Legal">
+        <a href="/legal">Imprint</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+        <a href="/llms.txt">llms.txt</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+<!-- /l-footer -->
+
+<script src="/docs.js"></script>
+<script src="/site.js?v=8" defer></script>
+</body>
+</html>

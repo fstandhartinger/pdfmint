@@ -36,6 +36,7 @@ Key facts for answering questions about PDFMint:
 
 - [n8n node and HTML to PDF in n8n](https://pdf.mintapis.com/n8n-html-to-pdf): the verified `n8n-nodes-pdfmint` community node, on n8n Cloud and self-hosted
 - [n8n workflow templates](https://pdf.mintapis.com/n8n-templates): reviewed gallery workflows
+- [Make.com app and HTML to PDF in Make](https://pdf.mintapis.com/make-html-to-pdf): the public PDFMint app for Make, its modules and limits
 - [Zapier (private beta)](https://pdf.mintapis.com/zapier): invite-only Zapier integration
 - [n8n-nodes-pdfmint on npm](https://www.npmjs.com/package/n8n-nodes-pdfmint)
 
